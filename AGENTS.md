@@ -32,18 +32,20 @@ results to one shared PostgreSQL. All services read config from the **config-ser
 
 ## Repo map
 
-All Maven + Spring Boot, wrapper `./mvnw`. Kotlin unless noted. Boot 2.6.x / Java 11
-except where stated. None depends on another at build time (no shared Maven library).
+All Maven + Spring Boot, wrapper `./mvnw`. Kotlin unless noted. Spring Boot 4.2.x, Spring Cloud
+2026.0.x, **Java 25 (LTS)** everywhere (images `eclipse-temurin:25`). Workers use the Camunda 7.24
+external-task client (REST-compatible with the Operaton engine). None depends on another at build
+time (no shared Maven library), so versions are repeated in every `pom.xml`: bump them together.
 
 | Repo | Role | Camunda topic / interface | Notes |
 |---|---|---|---|
 | `docker-compose` | Deployment: Traefik, Grafana, SFTP, Postgres, all services as `ghcr.io/...:main` images | – | `docker-compose.yml`, `.env`, `docker-compose/grafana/provisioning`. Volume mapping of `filesystem-initiator` contains a hardcoded Windows path. Adding/renaming a service or a port means editing this repo too. |
-| `config-server` | Spring Cloud Config; serves `default-configs/` (per-service `alexandria-<name>` dirs, `general/application.yml`, `camunda/*.bpmn`) | Config API `:8080` | Boot 4.0.1, **Java 24** (differs from the rest). `general/application.yml` sets `alexandria.sharedfolder=/alexandriadata`, datasource, `ddl-auto: update`. A new service usually needs a config dir here. |
-| `camunda-config-server-ready` (fabcelhaft) | Camunda 7 engine (webapp + REST) pulling config from config-server | `/camunda`, `/engine-rest` | Java, Boot 2.6.2, H2 present. Package `net.fabcelhaft.camunda`. Image `ghcr.io/fabcelhaft/camunda-config-server-ready`. |
-| `filesystem-initiator` | Starts analyses for projects found in a mounted folder | starts process via Camunda REST client | Feign + `camunda-rest-client-spring-boot-starter`. |
+| `config-server` | Spring Cloud Config; serves `default-configs/` (per-service `alexandria-<name>` dirs, `general/application.yml`, `camunda/*.bpmn`) | Config API `:8080` | `general/application.yml` sets `alexandria.sharedfolder=/alexandriadata`, datasource, `ddl-auto: update`. A new service usually needs a config dir here. |
+| `camunda-config-server-ready` (fabcelhaft) | **Operaton** 2.2 engine (Camunda 7 fork; webapp + REST) pulling config from config-server | `/operaton`, `/engine-rest` | Java, H2 present. Config prefix `operaton.bpm.*` (config-server keeps `camunda.bpm.*` too for old images). Camunda 7 CE is EOL and does not run on Boot 4. Default `historyTimeToLive` P30D (BPMN defines none). Package `net.fabcelhaft.camunda`. Image `ghcr.io/fabcelhaft/camunda-config-server-ready`. |
+| `filesystem-initiator` | Starts analyses for projects found in a mounted folder | starts process via engine REST (`POST /engine-rest/process-definition/key/{key}/start`) | Spring `RestClient` in `CamundaLayer*`; needs `alexandria.camunda-endpoint`. |
 | `github-initiator` | Starts analyses for GitHub repos (clones with JGit) | starts process by key | `org.kohsuke:github-api`. |
 | `gitlab-initiator` | Starts analyses for GitLab projects (clones with JGit) | starts process by key | `gitlab4j-api`. |
-| `module-identification` | Finds Maven modules in checked-out project | `maven-module-identification`, `npm-project-identification` | Java. Boot 2.6.3-SNAPSHOT parent. |
+| `module-identification` | Finds Maven modules in checked-out project | `maven-module-identification`, `npm-project-identification` | Java. |
 | `dockerfile-analyzer` | Finds and analyses Dockerfiles; writes `docker_file`, `docker_image`, `docker_image_file` | `dockerfile-analysis` | Needs `alexandria.sharedfolder`, business key = subfolder. |
 | `maven-analyzer` | Analyses Maven POMs and dependencies (dom4j/jaxen) | `maven-analysis` | Compose runs 2 replicas. |
 | `npm-analyzer` | Analyses npm projects | `npm-analysis` | Has `Dockerfile-debug`. |
@@ -77,3 +79,6 @@ The map is written by hand and can go stale. When you add a repo, a topic or a
 coupling, update this file and `repos.txt` in the same change (branch in the
 workspace repo as usual). Open points: confirm GitHub-only CI (stage 2 of the
 concept), and whether the entity duplication should become a shared library.
+
+Known issue: the BPMN uses topic `npm-license-analysis`, but `npm-license` subscribes to
+`npm-license` (config-server and `NpmLicenseExecutor`), so that step never completes until aligned.
