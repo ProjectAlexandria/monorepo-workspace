@@ -37,5 +37,5 @@ and `fabcelhaft` repos are included. See `repos.txt` (13 repos).
 ## Caution
 
 `git clean -ffdx` in this folder deletes `repos/`, including unpushed work.
-Needs: bash, git, and a JDK for `./ws build` (each repo has `./mvnw`; config-server
-needs Java 24, the rest Java 11).
+Needs: bash, git, and JDK 25 for `./ws build` (each repo has `./mvnw`; all repos
+need Java 25).

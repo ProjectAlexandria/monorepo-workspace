@@ -93,9 +93,9 @@ cmd_build() {
   [[ ${#targets[@]} -gt 0 ]] || mapfile -t targets < <(names)
   for n in "${targets[@]}"; do
     check_known "$n"; need_repo "$n"; dir="$REPOS_DIR/$n"
-    if [[ -x "$dir/mvnw" ]]; then
+    if [[ -f "$dir/mvnw" ]]; then
       echo "== build $n"
-      (cd "$dir" && ./mvnw -B -ntp verify)
+      (cd "$dir" && sh ./mvnw -B -ntp verify)
     else
       echo "== $n: nothing to build, skipped"
     fi
