@@ -1,0 +1,2 @@
+# The cloned repos are the source of truth, never part of the workspace repo.
+/repos/

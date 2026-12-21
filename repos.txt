@@ -1,0 +1,29 @@
+# Git URLs of all repos in this workspace, one per line.
+# Order = dependency order: what others rely on comes first.
+# The checkout folder is the last URL segment, e.g. repos/config-server.
+# Only components of ProjectAlexandria and fabcelhaft belong here.
+
+# Deployment and runtime infrastructure
+https://github.com/ProjectAlexandria/docker-compose
+https://github.com/ProjectAlexandria/config-server
+https://github.com/fabcelhaft/camunda-config-server-ready
+
+# Initiators (start analysis processes)
+https://github.com/ProjectAlexandria/filesystem-initiator
+https://github.com/ProjectAlexandria/github-initiator
+https://github.com/ProjectAlexandria/gitlab-initiator
+
+# Identification
+https://github.com/ProjectAlexandria/module-identification
+
+# Analyzers
+https://github.com/ProjectAlexandria/dockerfile-analyzer
+https://github.com/ProjectAlexandria/maven-analyzer
+https://github.com/ProjectAlexandria/npm-analyzer
+
+# Licenses
+https://github.com/ProjectAlexandria/maven-license
+https://github.com/ProjectAlexandria/npm-license
+
+# Housekeeping
+https://github.com/ProjectAlexandria/cleanup
