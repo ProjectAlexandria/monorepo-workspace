@@ -50,7 +50,7 @@ time (no shared Maven library), so versions are repeated in every `pom.xml`: bum
 | `maven-analyzer` | Analyses Maven POMs and dependencies (dom4j/jaxen) | `maven-analysis` | Compose runs 2 replicas. |
 | `npm-analyzer` | Analyses npm projects | `npm-analysis` | Has `Dockerfile-debug`. |
 | `maven-license` | License analysis for Maven deps | `maven-license-analysis` | Reads from DB, no shared folder mount. |
-| `npm-license` | License analysis for npm deps | `npm-license` | Compose runs 2 replicas. Has `Dockerfile-debug`, `example.json`. |
+| `npm-license` | License analysis for npm deps | `npm-license-analysis` | Compose runs 2 replicas. Has `Dockerfile-debug`, `example.json`. |
 | `cleanup` | Removes analysis data from the shared folder | `cleanup` | Last step of the process. |
 
 Dependency order (what `repos.txt` encodes): docker-compose, config-server,
@@ -79,6 +79,3 @@ The map is written by hand and can go stale. When you add a repo, a topic or a
 coupling, update this file and `repos.txt` in the same change (branch in the
 workspace repo as usual). Open points: confirm GitHub-only CI (stage 2 of the
 concept), and whether the entity duplication should become a shared library.
-
-Known issue: the BPMN uses topic `npm-license-analysis`, but `npm-license` subscribes to
-`npm-license` (config-server and `NpmLicenseExecutor`), so that step never completes until aligned.
