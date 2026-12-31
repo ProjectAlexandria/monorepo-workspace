@@ -29,6 +29,11 @@ monorepo-workspace/
 Then open one MR/PR per repo (same branch name) and merge in `repos.txt` order.
 Start your agent in this folder so it sees all of `repos/`.
 
+## Documentation
+
+See [`docs/`](docs/README.md): architecture overview, docker-compose run guide,
+developer guide, decision log. Changes: [CHANGELOG.md](CHANGELOG.md).
+
 ## Repos
 
 Taken from the images in `ProjectAlexandria/docker-compose`; only `ProjectAlexandria`
