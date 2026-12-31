@@ -3,7 +3,7 @@
 ## Set-up
 
 Needs bash, git, `gh` (for PRs) and a **JDK 25** (`java -version`). Every repo has the Maven wrapper
-(`./mvnw`); no Maven install is required. All repos use Java 25 and Spring Boot 4.2.x
+(`mvnw`); no Maven install is required. The wrapper is committed **without** the executable bit (mode 100644): on Linux/macOS call `sh ./mvnw ...` or `chmod +x mvnw` locally (do not commit the mode change without agreeing it). `./ws build` only builds repos where `mvnw` is executable. All repos use Java 25 and Spring Boot 4.2.x
 (Kotlin), except `maven-cve-resolver` (Java 17, Spring Boot 3.2.x, new and in
 specification) and `module-identification` (Java source, Boot 4.2.x, Java 25).
 `docker-compose` has no code.

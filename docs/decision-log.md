@@ -30,3 +30,4 @@ Short records of why things are as they are. Newest last. Add a row per decision
 - `alexandria-module-identification/application.yml`: second topic key is indented outside the `subscriptions` block (`npm-project-identification  :`).
 - `AGENTS.md` still describes Boot 2.6 / Java 11 for some repos in the repo map; verify against `pom.xml`.
 - Existing READMEs of GitLab-Initiator, maven-analyzer, maven-license, npm-license are UTF-16 encoded; replaced by UTF-8 AsciiDoc in FAB-216.
+- `mvnw` is stored with mode 100644 in all repos, so `./mvnw` and `./ws build` fail/skip on Linux/macOS clones; fix: `git update-index --chmod=+x mvnw` per repo (own PR) or let `ws` call `sh ./mvnw`.
