@@ -1,0 +1,2 @@
+# Org repos that intentionally are not part of the workspace (one name per line).
+monorepo-workspace
