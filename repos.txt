@@ -6,7 +6,7 @@
 # Deployment and runtime infrastructure
 https://github.com/ProjectAlexandria/docker-compose
 https://github.com/ProjectAlexandria/config-server
-https://github.com/fabcelhaft/camunda-config-server-ready
+https://github.com/fabcelhaft/operaton-config-server-ready
 
 # Initiators (start analysis processes)
 https://github.com/ProjectAlexandria/filesystem-initiator
@@ -24,6 +24,9 @@ https://github.com/ProjectAlexandria/npm-analyzer
 # Licenses
 https://github.com/ProjectAlexandria/maven-license
 https://github.com/ProjectAlexandria/npm-license
+
+# CVE resolution (being finished, not yet in docker-compose)
+https://github.com/ProjectAlexandria/maven-cve-resolver
 
 # Housekeeping
 https://github.com/ProjectAlexandria/cleanup
