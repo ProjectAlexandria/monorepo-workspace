@@ -16,8 +16,7 @@ actual="$(gh api "orgs/$ORG/repos?type=public" --paginate --jq '.[] | select(.ar
 missing="$(comm -23 <(echo "$actual") <(printf "%s\n%s\n" "$listed" "$excluded" | sort -u))"
 stale="$(comm -13 <(printf "%s\n%s\n" "$actual" "$excluded" | sort -u) <(echo "$listed"))"
 rc=0
-# shellcheck disable=SC2086  # repo names contain no whitespace; word splitting is intended
-if [[ -n "$missing" ]]; then echo "In org but not in repos.txt (add it, or list it in scripts/repos-exclude.txt):"; printf '  %s\n' $missing; rc=1; fi
-if [[ -n "$stale" ]];   then echo "In repos.txt but not a public, active org repo:"; printf '  %s\n' $stale; rc=1; fi
+if [[ -n "$missing" ]]; then echo "In org but not in repos.txt (add it, or list it in scripts/repos-exclude.txt):"; echo "$missing" | while read -r r; do echo "  $r"; done; rc=1; fi
+if [[ -n "$stale" ]];   then echo "In repos.txt but not a public, active org repo:"; echo "$stale" | while read -r r; do echo "  $r"; done; rc=1; fi
 [[ $rc -eq 0 ]] && echo "repos.txt is in sync with $ORG"
 exit $rc
