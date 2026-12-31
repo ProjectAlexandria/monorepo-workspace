@@ -37,7 +37,8 @@ results to one shared PostgreSQL. All services read config from the **config-ser
 
 All Maven + Spring Boot, wrapper `./mvnw`. Kotlin unless noted. All services: Spring Boot 4.2.1,
 Java 25, Spring Cloud 2026.0.1; workers use the Camunda external-task client 7.24.0.
-Exception: `maven-cve-resolver` (Boot 3.2.4, Java 17, Spring Cloud 2023.0.1; being reworked). None depends on another at build time (no shared Maven library).
+Exception: `maven-cve-resolver` (Boot 3.2.4, Java 17, Spring Cloud 2023.0.1; being
+reworked). None depends on another at build time (no shared Maven library).
 
 | Repo | Role | Camunda topic / interface | Notes |
 |---|---|---|---|
@@ -54,8 +55,7 @@ Exception: `maven-cve-resolver` (Boot 3.2.4, Java 17, Spring Cloud 2023.0.1; bei
 | `maven-license` | License analysis for Maven deps | `maven-license-analysis` | Reads from DB, no shared folder mount. |
 | `npm-license` | License analysis for npm deps | `npm-license` | Compose runs 2 replicas. Has `Dockerfile-debug`, `example.json`. |
 | `maven-cve-resolver` | CVE resolution for Maven dependencies (status: being finished, not yet in `docker-compose`) | not yet wired | Boot 3.2.4, Java 17 (differs from the rest; being reworked). |
-| `cleanup` | Removes analysis data from the shared folder | `maven-cve-resolver` | CVE resolution for Maven dependencies (status: being finished, not yet in `docker-compose`) | not yet wired | Boot 3.2.4, Java 17 (differs from the rest; being reworked). |
-| `cleanup` | Last step of the process. |
+| `cleanup` | Removes analysis data from the shared folder | `cleanup` | Last step of the process. |
 
 Dependency order (what `repos.txt` encodes): docker-compose, config-server,
 camunda engine, initiators, module-identification, analyzers, licenses, maven-cve-resolver, cleanup.
