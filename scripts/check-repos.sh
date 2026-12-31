@@ -8,15 +8,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ORG="${1:-ProjectAlexandria}"
 
 listed="$(grep -vE '^\s*(#|$)' "$ROOT/repos.txt" \
-  | grep -i "github.com/$ORG/" | sed -E 's#.*/##; s#\.git$##' | tr 'A-Z' 'a-z' | sort -u)"
-excluded="$(grep -vE '^\s*(#|$)' "$ROOT/scripts/repos-exclude.txt" | tr 'A-Z' 'a-z' | sort -u)"
+  | grep -i "github.com/$ORG/" | sed -E 's#.*/##; s#\.git$##' | tr '[:upper:]' '[:lower:]' | sort -u)"
+excluded="$(grep -vE '^\s*(#|$)' "$ROOT/scripts/repos-exclude.txt" | tr '[:upper:]' '[:lower:]' | sort -u)"
 actual="$(gh api "orgs/$ORG/repos?type=public" --paginate --jq '.[] | select(.archived|not) | .name' \
-  | tr 'A-Z' 'a-z' | sort -u)"
+  | tr '[:upper:]' '[:lower:]' | sort -u)"
 
 missing="$(comm -23 <(echo "$actual") <(printf "%s\n%s\n" "$listed" "$excluded" | sort -u))"
 stale="$(comm -13 <(printf "%s\n%s\n" "$actual" "$excluded" | sort -u) <(echo "$listed"))"
 rc=0
-if [[ -n "$missing" ]]; then echo "In org but not in repos.txt (add it, or list it in scripts/repos-exclude.txt):"; echo "$missing" | sed 's/^/  /'; rc=1; fi
-if [[ -n "$stale" ]];   then echo "In repos.txt but not a public, active org repo:"; echo "$stale" | sed 's/^/  /'; rc=1; fi
+# shellcheck disable=SC2086  # repo names contain no whitespace; word splitting is intended
+if [[ -n "$missing" ]]; then echo "In org but not in repos.txt (add it, or list it in scripts/repos-exclude.txt):"; printf '  %s\n' $missing; rc=1; fi
+if [[ -n "$stale" ]];   then echo "In repos.txt but not a public, active org repo:"; printf '  %s\n' $stale; rc=1; fi
 [[ $rc -eq 0 ]] && echo "repos.txt is in sync with $ORG"
 exit $rc
