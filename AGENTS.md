@@ -16,6 +16,9 @@ belong here (list: `repos.txt`).
   services are deployed independently.
 - **Find affected repos before editing.** Grep all of `repos/` for the topic name,
   table/entity, config key or process variable you change (see "Couplings").
+- **Never push to `main` directly.** `main` has no branch protection, so nothing stops
+  you: always use a feature branch + PR, merge only via the review/merge gate, and
+  never force-push `main`. Do not delete branches.
 - Build with `./ws build <repo>` (runs `./mvnw -B -ntp verify` in that repo).
 - Do not run `git clean -ffdx` in the workspace root: it deletes `repos/`,
   including unpushed work.
@@ -32,27 +35,30 @@ results to one shared PostgreSQL. All services read config from the **config-ser
 
 ## Repo map
 
-All Maven + Spring Boot, wrapper `./mvnw`. Kotlin unless noted. Boot 2.6.x / Java 11
-except where stated. None depends on another at build time (no shared Maven library).
+All Maven + Spring Boot, wrapper `./mvnw`. Kotlin unless noted. All services: Spring Boot 4.2.1,
+Java 25, Spring Cloud 2026.0.1; workers use the Camunda external-task client 7.24.0.
+Exception: `maven-cve-resolver` (Boot 3.2.4, Java 17, Spring Cloud 2023.0.1; being
+reworked). None depends on another at build time (no shared Maven library).
 
 | Repo | Role | Camunda topic / interface | Notes |
 |---|---|---|---|
 | `docker-compose` | Deployment: Traefik, Grafana, SFTP, Postgres, all services as `ghcr.io/...:main` images | – | `docker-compose.yml`, `.env`, `docker-compose/grafana/provisioning`. Volume mapping of `filesystem-initiator` contains a hardcoded Windows path. Adding/renaming a service or a port means editing this repo too. |
-| `config-server` | Spring Cloud Config; serves `default-configs/` (per-service `alexandria-<name>` dirs, `general/application.yml`, `camunda/*.bpmn`) | Config API `:8080` | Boot 4.0.1, **Java 24** (differs from the rest). `general/application.yml` sets `alexandria.sharedfolder=/alexandriadata`, datasource, `ddl-auto: update`. A new service usually needs a config dir here. |
-| `camunda-config-server-ready` (fabcelhaft) | Camunda 7 engine (webapp + REST) pulling config from config-server | `/camunda`, `/engine-rest` | Java, Boot 2.6.2, H2 present. Package `net.fabcelhaft.camunda`. Image `ghcr.io/fabcelhaft/camunda-config-server-ready`. |
+| `config-server` | Spring Cloud Config; serves `default-configs/` (per-service `alexandria-<name>` dirs, `general/application.yml`, `camunda/*.bpmn`) | Config API `:8080` | `general/application.yml` sets `alexandria.sharedfolder=/alexandriadata`, datasource, `ddl-auto: update`. A new service usually needs a config dir here. |
+| `operaton-config-server-ready` (fabcelhaft; formerly `camunda-config-server-ready`, GitHub redirects the old URL) | Operaton 2.2.3 engine (Camunda 7 fork; webapp + REST) pulling config from config-server; compose service `workflow-engine` | `/operaton`, `/camunda`, `/engine-rest` (Traefik) | Java, Boot 4.2.1, Java 25. Image `ghcr.io/fabcelhaft/operaton-config-server-ready:main`. |
 | `filesystem-initiator` | Starts analyses for projects found in a mounted folder | starts process via Camunda REST client | Feign + `camunda-rest-client-spring-boot-starter`. |
 | `github-initiator` | Starts analyses for GitHub repos (clones with JGit) | starts process by key | `org.kohsuke:github-api`. |
 | `gitlab-initiator` | Starts analyses for GitLab projects (clones with JGit) | starts process by key | `gitlab4j-api`. |
-| `module-identification` | Finds Maven modules in checked-out project | `maven-module-identification`, `npm-project-identification` | Java. Boot 2.6.3-SNAPSHOT parent. |
+| `module-identification` | Finds Maven modules in checked-out project | `maven-module-identification`, `npm-project-identification` | |
 | `dockerfile-analyzer` | Finds and analyses Dockerfiles; writes `docker_file`, `docker_image`, `docker_image_file` | `dockerfile-analysis` | Needs `alexandria.sharedfolder`, business key = subfolder. |
 | `maven-analyzer` | Analyses Maven POMs and dependencies (dom4j/jaxen) | `maven-analysis` | Compose runs 2 replicas. |
 | `npm-analyzer` | Analyses npm projects | `npm-analysis` | Has `Dockerfile-debug`. |
 | `maven-license` | License analysis for Maven deps | `maven-license-analysis` | Reads from DB, no shared folder mount. |
 | `npm-license` | License analysis for npm deps | `npm-license` | Compose runs 2 replicas. Has `Dockerfile-debug`, `example.json`. |
+| `maven-cve-resolver` | CVE resolution for Maven dependencies (status: being finished, not yet in `docker-compose`) | not yet wired | Boot 3.2.4, Java 17 (differs from the rest; being reworked). |
 | `cleanup` | Removes analysis data from the shared folder | `cleanup` | Last step of the process. |
 
 Dependency order (what `repos.txt` encodes): docker-compose, config-server,
-camunda engine, initiators, module-identification, analyzers, licenses, cleanup.
+camunda engine, initiators, module-identification, analyzers, licenses, maven-cve-resolver, cleanup.
 
 ## Couplings that do not show up in the build
 

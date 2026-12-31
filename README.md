@@ -32,10 +32,10 @@ Start your agent in this folder so it sees all of `repos/`.
 ## Repos
 
 Taken from the images in `ProjectAlexandria/docker-compose`; only `ProjectAlexandria`
-and `fabcelhaft` repos are included. See `repos.txt` (13 repos).
+and `fabcelhaft` repos are included. See `repos.txt` (14 repos).
 
 ## Caution
 
 `git clean -ffdx` in this folder deletes `repos/`, including unpushed work.
-Needs: bash, git, and a JDK for `./ws build` (each repo has `./mvnw`; config-server
-needs Java 24, the rest Java 11).
+Needs: bash, git, and a JDK for `./ws build` (each repo has `./mvnw`; all repos use
+Java 25 except `maven-cve-resolver`, which is still on Java 17).
