@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><title>Alexandria data browser</title>
+<style>
+:root{--bg:#0f1218;--panel:#171c26;--line:#262d3b;--txt:#e6e9ef;--mut:#8b94a7;--acc:#5b9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:240px 1fr 300px;height:100vh}
+aside{border-right:1px solid var(--line);padding:12px;overflow:auto}aside.r{border:0;border-left:1px solid var(--line)}
+main{overflow:auto;padding:12px}a,.l{color:var(--acc);cursor:pointer}.m{color:var(--mut)}
+input{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:7px 10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th{color:var(--mut);font-size:12px;cursor:pointer}tr:hover td{background:#1b2130}tr.sel td{background:#1f2a40}
+.t{padding:3px 6px;border-radius:4px;cursor:pointer}.t:hover,.t.on{background:var(--panel)}pre{white-space:pre-wrap;word-break:break-all}
+button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+</style>
+<aside><input id=tf placeholder="Find table..." style="width:100%"><div id=tl></div></aside>
+<main><div id=bar></div><div id=grid></div></main><aside class=r id=det><span class=m>Click a row</span></aside>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={t:null,page:0,search:'',col:null,val:null,sort:null,dir:'asc',d:null,trail:[]};
+const api=p=>fetch(p).then(r=>r.json());
+let tables=[];
+async function init(){tables=await api('/api/tables');drawTables();const h=decodeURIComponent(location.hash.slice(1));if(h)open(h);}
+function drawTables(){const f=$('tf').value.toLowerCase();$('tl').innerHTML=tables.filter(t=>t.name.includes(f)).map(t=>`<div class="t ${t.name==S.t?'on':''}" onclick="open('${t.name}')">${esc(t.name)} <span class=m>~${Math.max(0,t.approx_rows)}</span></div>`).join('');}
+$('tf').oninput=drawTables;
+async function open(t,opt={}){S={...S,t,page:0,search:'',col:opt.col||null,val:opt.val??null,sort:null,dir:'asc'};if(!opt.keep)S.trail=[];location.hash=t;load();}
+async function load(){const p=new URLSearchParams({page:S.page});for(const k of['search','col','val','sort'])if(S[k]!==null&&S[k]!=='')p.set(k,S[k]);p.set('dir',S.dir);
+ const d=S.d=await api('/api/tables/'+S.t+'?'+p);drawTables();if(d.error){$('grid').textContent=d.error;return}
+ const fk=Object.fromEntries(d.fks.map(f=>[f.col,f]));
+ $('bar').innerHTML=`<b>${esc(S.t)}</b> <span class=m>${d.total} rows</span> <input id=sf placeholder="Search all columns" value="${esc(S.search)}"> `+
+  (S.col?`<span class=l onclick="S.col=null;S.val=null;load()">filter ${esc(S.col)}=${esc(S.val)} ✕</span> `:'')+
+  `<button onclick="S.page=Math.max(0,S.page-1);load()">‹</button> ${S.page+1}/${Math.max(1,Math.ceil(d.total/50))} <button onclick="if((S.page+1)*50<S.d.total){S.page++;load()}">›</button>`;
+ $('sf').onkeydown=e=>{if(e.key=='Enter'){S.search=e.target.value;S.page=0;load()}};
+ $('grid').innerHTML='<table><tr>'+d.columns.map(c=>`<th onclick="sortBy('${c.name}')">${esc(c.name)}${S.sort==c.name?(S.dir=='asc'?' ▲':' ▼'):''}</th>`).join('')+'</tr>'+
+  d.rows.map((r,i)=>'<tr onclick="show('+i+')">'+d.columns.map(c=>{const v=r[c.name];const f=fk[c.name];
+   return '<td title="'+esc(v)+'">'+(v===null?'<span class=m>null</span>':f?`<a onclick="event.stopPropagation();follow('${f.ref_table}','${f.ref_col}','${esc(v)}')">${esc(v)}</a>`:esc(typeof v=='object'?JSON.stringify(v):v))+'</td>'}).join('')+'</tr>').join('')+'</table>';}
+function sortBy(c){S.dir=S.sort==c&&S.dir=='asc'?'desc':'asc';S.sort=c;load()}
+function follow(t,c,v){S.trail.push({t:S.t});open(t,{col:c,val:v,keep:true})}
+function show(i){const r=S.d.rows[i];const pk=S.d.columns[0].name;
+ $('det').innerHTML=`<h3 style=margin-top:0>${esc(S.t)} #${esc(r[pk])}</h3>`+(S.trail.length?`<p><span class=l onclick="back()">‹ back to ${esc(S.trail[S.trail.length-1].t)}</span></p>`:'')+
+  '<p class=m>Referenced by</p>'+(S.d.referencedBy.map(x=>`<div><a onclick="follow('${x.table}','${x.col}','${esc(r[pk])}')">${esc(x.table)}.${esc(x.col)}</a></div>`).join('')||'<span class=m>nothing</span>')+
+  '<p class=m>Raw</p><pre>'+esc(JSON.stringify(r,null,2))+'</pre>'}
+function back(){const b=S.trail.pop();S.col=null;S.val=null;open(b.t,{keep:true})}
+init();
+</script>
