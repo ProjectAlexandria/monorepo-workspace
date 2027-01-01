@@ -12,7 +12,7 @@ Short records of why things are as they are. Newest last. Add a row per decision
 | 6 | Configuration in a config-server with a writable `/config` volume; defaults copied with `cp -nr` | Config editable at runtime; upgrades don't overwrite edits; new defaults don't reach existing volumes. |
 | 7 | External-task workers poll the engine by topic | Workers scale by replicas (`maven-analyzer`, `npm-license` run 2). |
 | 8 | Business key = analysis id = folder name in the shared folder | One key links process instance, DB row and files. |
-| 9 | Engine image renamed to `operaton-config-server-ready` (Operaton, Camunda 7 fork); compose service `workflow-engine`; repo still `camunda-config-server-ready` | Camunda 7 CE end of life; legacy `camunda.bpm` config block kept in the config-server for old images. |
+| 9 | Engine image renamed to `operaton-config-server-ready` (Operaton, Camunda 7 fork); compose service `workflow-engine`; repo `operaton-config-server-ready` | Camunda 7 CE end of life; legacy `camunda.bpm` config block kept in the config-server for old images. |
 | 10 | Java 25 / Spring Boot 4.2.x across services (FAB-213) | Uniform toolchain. `maven-cve-resolver` still Java 17 / Boot 3.2.x. |
 | 11 | Docs in Markdown in the workspace, per-repo READMEs keep AsciiDoc where already present | Keep existing format (FAB-216). |
 

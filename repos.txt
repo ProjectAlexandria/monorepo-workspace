@@ -30,3 +30,6 @@ https://github.com/ProjectAlexandria/maven-cve-resolver
 
 # Housekeeping
 https://github.com/ProjectAlexandria/cleanup
+
+# Documentation site
+https://github.com/ProjectAlexandria/projectalexandria.github.io
