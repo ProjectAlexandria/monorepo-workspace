@@ -33,7 +33,7 @@ git clone https://github.com/ProjectAlexandria/monorepo-workspace && cd monorepo
 - **PR only.** Never push to `main`; `main` has no branch protection, so nothing stops you.
   Never force-push `main`, do not delete branches. Merge only through the review/merge gate.
 - **Merge order** = `repos.txt` order: docker-compose, config-server, camunda engine, initiators,
-  module-identification, analysers, licenses, maven-cve-resolver, cleanup.
+  module-identification, analysers, licenses, maven-cve-resolver, cleanup, documentation site.
   Infrastructure first, consumers after.
 - **Backward compatible changes.** Merges are not atomic and services deploy independently:
   add the column/topic/key first, switch consumers later, remove last.
