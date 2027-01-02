@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>A: Table explorer</title><link rel=stylesheet href=shared.css>
+<div class=banner>MOCKUP A: read-only connection to Postgres (alexandria)</div>
+<div style="display:grid;grid-template-columns:230px 1fr 320px;height:calc(100vh - 28px)">
+<aside style="border-right:1px solid var(--line);padding:14px;overflow:auto"><input placeholder="Find table..." style="width:100%">
+<p class=mut>ANALYSIS</p><div>analysis <span class=mut>1,204</span></div><div>project <span class=mut>312</span></div>
+<p class=mut>MAVEN</p><div style="color:var(--acc)">maven_module <span class=mut>5,830</span></div><div>maven_dependency <span class=mut>41,220</span></div><div>maven_module_dependency <span class=mut>188,904</span></div>
+<p class=mut>DOCKER</p><div>docker_file <span class=mut>902</span></div><div>docker_image <span class=mut>411</span></div>
+<p class=mut>NPM / LICENSE</p><div>npm_package <span class=mut>22,019</span></div><div>license <span class=mut>97</span></div></aside>
+<main style="padding:14px;overflow:auto"><div style="display:flex;gap:8px;margin-bottom:10px"><input placeholder="Filter: groupId contains org.spring" style="flex:1"><span class=pill>3 filters</span><span class=pill>Export CSV</span></div>
+<table><tr><th>id</th><th>groupId</th><th>artifactId</th><th>version</th><th>packaging</th><th>analysis</th></tr>
+<tr><td>9012</td><td>org.springframework.boot</td><td>spring-boot-starter</td><td>4.2.1</td><td>jar</td><td><a href=#>#318</a></td></tr>
+<tr style="outline:1px solid var(--acc)"><td>9013</td><td>net.kikkirej</td><td>alexandria-core</td><td>1.4.0</td><td>pom</td><td><a href=#>#318</a></td></tr>
+<tr><td>9014</td><td>net.kikkirej</td><td>alexandria-web</td><td>1.4.0</td><td>jar</td><td><a href=#>#318</a></td></tr>
+<tr><td>9015</td><td>com.acme</td><td>billing</td><td>2.0.7</td><td>war</td><td><a href=#>#319</a></td></tr></table>
+<p class=mut>1-50 of 5,830 · page 1 2 3 ... 117</p></main>
+<aside style="border-left:1px solid var(--line);padding:14px"><h3>maven_module #9013</h3>
+<p class=mut>Referenced by</p><div>maven_module_dependency <span class=pill>214 rows</span></div><p class=mut>Points to</p><div>analysis <a href=#>#318</a></div><div>maven_distribution_management <a href=#>#12</a></div><p class=mut>Raw</p><pre class=panel style="padding:10px">{ "artifactId":"alexandria-core", "parentArtifactId":"alexandria-parent" }</pre></aside></div>
