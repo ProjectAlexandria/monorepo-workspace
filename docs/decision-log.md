@@ -23,11 +23,9 @@ Short records of why things are as they are. Newest last. Add a row per decision
 
 ## Open points / found mismatches
 
-- `docker-compose` tracks a `.env` file (public repo): rotate values if any were real, move to `.env.example`.
-- `docker-compose.yml`: hard-coded Windows path for `filesystem-initiator`; obsolete `version:` key; `CAMUNDA_VERSION` unused; Grafana image is `grafana/grafana:main` (floating).
+- `docker-compose.yml`: obsolete `version:` key; `CAMUNDA_VERSION` in `.env.example` is unused. (Fixed in FAB-215: `.env` is no longer tracked, the Windows path became `PROJECTS_PATH`, Grafana is pinned.)
 - `general/application.yml` contains a default DB password `example`, `camunda/application.yml` an admin `demo`/`demo`: placeholders that must be changed per deployment.
 - `alexandria.initiator.<x>.cron` is configured and defaulted in all three initiators, but all use `@Scheduled(fixedRate = 24h)`; the cron setting is not used (filesystem has the cron line commented out in code).
 - `alexandria-module-identification/application.yml`: second topic key is indented outside the `subscriptions` block (`npm-project-identification  :`).
-- `AGENTS.md` still describes Boot 2.6 / Java 11 for some repos in the repo map; verify against `pom.xml`.
 - Existing READMEs of GitLab-Initiator, maven-analyzer, maven-license, npm-license are UTF-16 encoded; replaced by UTF-8 AsciiDoc in FAB-216.
 - `mvnw` is stored with mode 100644 in all repos, so `./mvnw` and `./ws build` fail/skip on Linux/macOS clones; fix: `git update-index --chmod=+x mvnw` per repo (own PR) or let `ws` call `sh ./mvnw`.

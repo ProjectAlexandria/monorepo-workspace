@@ -37,7 +37,7 @@ developer guide, decision log. Changes: [CHANGELOG.md](CHANGELOG.md).
 ## Repos
 
 Taken from the images in `ProjectAlexandria/docker-compose`; only `ProjectAlexandria`
-and `fabcelhaft` repos are included. See `repos.txt` (14 repos).
+and `fabcelhaft` repos are included. See `repos.txt` (15 repos).
 
 ## Caution
 
